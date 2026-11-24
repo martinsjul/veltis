@@ -208,8 +208,8 @@ function boolOrNull(value) {
 const mapCache = new Map()
 
 /**
- * Busca as instituições (com latitude/longitude e cursos) de UM município e/ou de uma busca por nome.
- * Nunca chame sem filtro: a lista completa é pesada e é justamente o que o mapa evita ao abrir.
+ * Busca instituições (com latitude/longitude e cursos) por município, nome ou catálogo completo.
+ * A consulta sem parâmetros é usada apenas quando o usuário escolhe explicitamente "Todas".
  */
 export async function getMapInstitutions({ municipioCodigo = '', municipioNome = '', busca = '', signal } = {}) {
   if (USE_MOCK) {
@@ -225,6 +225,9 @@ export async function getMapInstitutions({ municipioCodigo = '', municipioNome =
   const params = {}
   if (municipioCodigo) params.municipio = municipioCodigo
   if (busca) params.busca = busca
+  // A API omite escolas sem coordenadas por padrão. Incluí-las é essencial
+  // para que o frontend possa exibi-las na lista abaixo dos filtros.
+  params.incluir_sem_coordenada = true
   const cacheKey = JSON.stringify(params)
   if (mapCache.has(cacheKey)) return mapCache.get(cacheKey)
 

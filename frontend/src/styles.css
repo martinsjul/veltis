@@ -331,7 +331,7 @@ button {
 
 .map-tip {
   right: 18px;
-  bottom: 18px;
+  bottom: 58px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -744,4 +744,86 @@ button {
   border: 1px solid #d5e8e0;
   font-size: 12px;
   font-weight: 700;
+}
+
+
+/* Instituições sem coordenadas: lista informativa logo abaixo dos filtros. */
+.unlocated-section {
+  margin-top: 22px;
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+}
+.unlocated-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #875b20;
+  font-size: 12px;
+  font-weight: 800;
+}
+.unlocated-heading strong {
+  display: inline-grid;
+  place-items: center;
+  min-width: 21px;
+  height: 21px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #f8edda;
+  color: #875b20;
+  font-size: 11px;
+}
+.unlocated-description {
+  margin: 8px 0 10px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.unlocated-list {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.unlocated-list button {
+  width: 100%;
+  display: grid;
+  gap: 3px;
+  padding: 9px 10px;
+  text-align: left;
+  border: 1px solid #eadfcf;
+  border-radius: 10px;
+  background: #fffdf9;
+  color: var(--ink);
+}
+.unlocated-list button:hover {
+  border-color: #d8b77f;
+  background: #fff9ef;
+}
+.unlocated-list button span {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.unlocated-list button small {
+  color: #8b8172;
+  font-size: 10px;
+}
+
+/* Créditos obrigatórios do mapa (MapTiler / dados cartográficos) no rodapé. */
+.maplibregl-ctrl-bottom-right {
+  right: 12px;
+  bottom: 10px;
+  z-index: 12;
+}
+.maplibregl-ctrl-attrib {
+  max-width: min(70vw, 520px);
+  border-radius: 8px 8px 0 0;
+  background: rgba(252, 253, 250, 0.92) !important;
+  color: #526a70;
+  font-size: 10px;
+}
+.maplibregl-ctrl-attrib a {
+  color: #315f65;
 }

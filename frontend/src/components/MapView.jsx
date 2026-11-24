@@ -67,6 +67,7 @@ function MapView({ institutions, fitKey = '', municipalitiesGeoJson, selectedMun
       style: MapStyle.STREETS,
       center: DEFAULT_CENTER,
       zoom: DEFAULT_ZOOM,
+      attributionControl: true,
       minZoom: 8,
       maxZoom: 18,
       // Limites um pouco mais amplos para permitir enquadrar toda a RMS sem prender
@@ -357,7 +358,6 @@ function MapView({ institutions, fitKey = '', municipalitiesGeoJson, selectedMun
     }
   }, [mapReady])
 
-  // Atualiza os dados quando a lista muda. Nada é destruído nem recriado: só setData.
   useEffect(() => {
     const map = mapRef.current
     const source = map && mapReady ? map.getSource(INST_SOURCE_ID) : null
@@ -367,6 +367,8 @@ function MapView({ institutions, fitKey = '', municipalitiesGeoJson, selectedMun
     const byId = new globalThis.Map()
     const coordinates = []
     for (const institution of institutions) {
+      if (institution.latitude === null || institution.latitude === undefined || institution.latitude === ''
+        || institution.longitude === null || institution.longitude === undefined || institution.longitude === '') continue
       const latitude = Number(institution.latitude)
       const longitude = Number(institution.longitude)
       if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) continue
@@ -388,8 +390,6 @@ function MapView({ institutions, fitKey = '', municipalitiesGeoJson, selectedMun
     byIdRef.current = byId
     source.setData({ type: 'FeatureCollection', features })
 
-    // Enquadra os pontos só quando muda o que foi carregado (município ou busca),
-    // e não a cada filtro de rede/nível, para o mapa não "pular" enquanto o usuário filtra.
     if (!fitKey || fitKey === lastFitKeyRef.current || coordinates.length === 0) return
     lastFitKeyRef.current = fitKey
     if (coordinates.length === 1) {

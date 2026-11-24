@@ -7,6 +7,7 @@ import { getCatalogData, getMapInstitutions } from './services/institutionServic
 import { matchesQuery, normalizarTexto } from './utils/institution'
 
 const MIN_SEARCH_LENGTH = 2
+const ALL_MUNICIPALITIES = '__TODAS__'
 const SEARCH_DEBOUNCE_MS = 350
 
 const INITIAL_FILTERS = {
@@ -54,7 +55,6 @@ export default function App() {
     }
   }, [])
 
-  // Espera o usuário parar de digitar antes de consultar a API.
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(filters.query.trim()), SEARCH_DEBOUNCE_MS)
     return () => clearTimeout(timer)
@@ -65,9 +65,10 @@ export default function App() {
     [municipalityOptions],
   )
 
-  // O que será buscado na API: um município (escolhido no filtro, ou digitado por inteiro na busca)
-  // ou, sem município, uma busca por nome. Sem nenhum dos dois, nada é carregado.
   const scope = useMemo(() => {
+    if (filters.municipio === ALL_MUNICIPALITIES) {
+      return { municipioCodigo: '', municipioNome: '', busca: '', todos: true }
+    }
     const wantedName = filters.municipio || debouncedQuery
     const match = wantedName
       ? municipalityOptions.find((item) => normalizarTexto(item.nome || '') === normalizarTexto(wantedName))
@@ -78,7 +79,7 @@ export default function App() {
     return null
   }, [filters.municipio, debouncedQuery, municipalityOptions])
 
-  const scopeKey = scope ? `${scope.municipioCodigo}|${scope.municipioNome}|${scope.busca}` : ''
+  const scopeKey = scope ? `${scope.municipioCodigo}|${scope.municipioNome}|${scope.busca}|${scope.todos ? 'todos' : ''}` : ''
 
   useEffect(() => {
     if (!scope) {
@@ -114,13 +115,31 @@ export default function App() {
   const filteredInstitutions = useMemo(() => {
     return institutions.filter((institution) => {
       const queryMatches = matchesQuery(institution, debouncedQuery)
-      const municipioMatches = !filters.municipio || normalizarTexto(institution.municipio || '') === normalizarTexto(filters.municipio)
+      const municipioMatches = !filters.municipio || filters.municipio === ALL_MUNICIPALITIES || normalizarTexto(institution.municipio || '') === normalizarTexto(filters.municipio)
       const nivelMatches = !filters.niveis.length || filters.niveis.includes(institution.categoria)
       const redeMatches = !filters.redes.length || filters.redes.includes(institution.rede)
 
       return queryMatches && municipioMatches && nivelMatches && redeMatches
     })
   }, [institutions, filters.municipio, filters.niveis, filters.redes, debouncedQuery])
+
+  const institutionsWithLocationCount = useMemo(() => filteredInstitutions.filter((institution) => {
+    const latitude = Number(institution.latitude)
+    const longitude = Number(institution.longitude)
+    return institution.latitude !== null && institution.latitude !== undefined && institution.latitude !== ''
+      && institution.longitude !== null && institution.longitude !== undefined && institution.longitude !== ''
+      && Number.isFinite(latitude) && Number.isFinite(longitude)
+      && latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180
+  }).length, [filteredInstitutions])
+
+  const institutionsWithoutLocation = useMemo(() => filteredInstitutions.filter((institution) => {
+    if (institution.latitude === null || institution.latitude === undefined || institution.latitude === ''
+      || institution.longitude === null || institution.longitude === undefined || institution.longitude === '') return true
+    const latitude = Number(institution.latitude)
+    const longitude = Number(institution.longitude)
+    return !Number.isFinite(latitude) || !Number.isFinite(longitude)
+      || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180
+  }), [filteredInstitutions])
 
   const updateFilters = useCallback((patch) => {
     setFilters((current) => ({ ...current, ...patch }))
@@ -138,8 +157,11 @@ export default function App() {
         filters={filters}
         onChange={updateFilters}
         municipalities={municipalities}
+        institutionsWithoutLocation={institutionsWithoutLocation}
+        onSelectInstitution={setSelectedInstitution}
         resultCount={filteredInstitutions.length}
-        totalCount={institutions.length}
+        totalCount={filteredInstitutions.length}
+        mapCount={institutionsWithLocationCount}
         hasScope={Boolean(scope)}
         loadingInstitutions={loadingInstitutions}
         onReset={resetFilters}

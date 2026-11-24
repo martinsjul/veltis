@@ -1,11 +1,14 @@
-import { Search, SlidersHorizontal, RotateCcw, MapPinned } from 'lucide-react'
+import { Search, SlidersHorizontal, RotateCcw, MapPinned, MapPinOff } from 'lucide-react'
 
 export default function FilterSidebar({
   filters,
   onChange,
   municipalities,
+  institutionsWithoutLocation = [],
+  onSelectInstitution,
   resultCount,
   totalCount,
+  mapCount = totalCount,
   hasScope = false,
   loadingInstitutions = false,
   onReset,
@@ -43,7 +46,7 @@ export default function FilterSidebar({
             ) : (
               <span>
                 <strong>{resultCount}</strong>
-                {resultCount !== totalCount ? ` de ${totalCount}` : ''} instituições no mapa
+                {` instituições encontradas · ${mapCount} no mapa`}
               </span>
             )}
           </div>
@@ -60,7 +63,8 @@ export default function FilterSidebar({
               value={filters.municipio}
               onChange={(event) => onChange({ municipio: event.target.value })}
             >
-              <option value="">Todos os municípios</option>
+              <option value="">Selecione um município</option>
+              <option value="__TODAS__">Todas (todos os municípios)</option>
               {municipalities.map((municipio) => (
                 <option key={municipio} value={municipio}>
                   {municipio}
@@ -118,6 +122,33 @@ export default function FilterSidebar({
             </div>
           </FilterField>
         </section>
+
+        {hasScope && !loadingInstitutions && institutionsWithoutLocation.length > 0 && (
+          <section className="unlocated-section">
+            <div className="unlocated-heading">
+              <MapPinOff size={16} />
+              <span>Sem localização no mapa</span>
+              <strong>{institutionsWithoutLocation.length}</strong>
+            </div>
+            <p className="unlocated-description">
+              Estas instituições foram encontradas, mas não possuem coordenadas válidas para aparecer no mapa.
+            </p>
+            <ul className="unlocated-list">
+              {institutionsWithoutLocation.map((institution) => (
+                <li key={institution.id}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectInstitution?.(institution)}
+                    title="Abrir detalhes da instituição"
+                  >
+                    <span>{institution.nome || 'Instituição sem nome'}</span>
+                    <small>{[institution.municipio, institution.uf].filter(Boolean).join(' - ')}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
 
       <button type="button" className="reset-button" onClick={onReset}>
