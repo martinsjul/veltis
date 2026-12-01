@@ -211,13 +211,15 @@ const mapCache = new Map()
  * Busca as instituições (com latitude/longitude e cursos) de UM município e/ou de uma busca por nome.
  * Nunca chame sem filtro: a lista completa é pesada e é justamente o que o mapa evita ao abrir.
  */
-export async function getMapInstitutions({ municipioCodigo = '', municipioNome = '', busca = '', signal } = {}) {
+export async function getMapInstitutions({ municipioCodigo = '', municipioNome = '', busca = '', curso = '', signal } = {}) {
   if (USE_MOCK) {
     const wantedCity = normalizarTexto(municipioNome)
     const wantedQuery = normalizarTexto(busca)
+    const wantedCourse = normalizarTexto(curso)
     return instituicoesMock.filter((item) => {
       if (wantedCity && normalizarTexto(item.municipio || '') !== wantedCity) return false
       if (wantedQuery && !normalizarTexto(`${item.nome} ${item.sigla || ''}`).includes(wantedQuery)) return false
+      if (wantedCourse && !(item.cursos || []).some((c) => normalizarTexto(c.nome || '').includes(wantedCourse))) return false
       return true
     })
   }
@@ -225,6 +227,15 @@ export async function getMapInstitutions({ municipioCodigo = '', municipioNome =
   const params = {}
   if (municipioCodigo) params.municipio = municipioCodigo
   if (busca) params.busca = busca
+<<<<<<< Updated upstream
+=======
+  // Busca por curso no servidor (precisa da versão da API com ?curso=). Em APIs mais antigas o
+  // parâmetro é ignorado e o App refaz o filtro por curso no navegador, então o resultado é o mesmo.
+  if (curso) params.curso = curso
+  // A API omite escolas sem coordenadas por padrão. Incluí-las é essencial
+  // para que o frontend possa exibi-las na lista abaixo dos filtros.
+  params.incluir_sem_coordenada = true
+>>>>>>> Stashed changes
   const cacheKey = JSON.stringify(params)
   if (mapCache.has(cacheKey)) return mapCache.get(cacheKey)
 
@@ -250,4 +261,57 @@ export async function getCatalogData() {
     municipalities: municipalitiesData.options,
     municipalitiesGeoJson: municipalitiesData.geoJson,
   }
+}
+
+// ---------------------------------------------------------------- dados demográficos
+
+const INDICATOR_KEYS = [
+  'populacao_2022', 'taxa_crescimento_2010_2022_pct', 'populacao_estimada_2026', 'area_km2',
+  'densidade_hab_km2', 'homens', 'mulheres', 'populacao_0_14', 'populacao_15_29', 'populacao_60_mais',
+  'pessoas_15_mais', 'alfabetizados_15_mais', 'frequencia_escolar_0_3_pct', 'frequencia_escolar_4_5_pct',
+  'frequencia_escolar_6_14_pct', 'frequencia_escolar_15_17_pct', 'frequencia_escolar_18_24_pct',
+  'pessoas_18_mais', 'superior_completo_18_mais',
+]
+
+const EDUCATION_KEYS = [
+  'ano_censo_escolar', 'escolas_ativas', 'escolas_ativas_ensino_medio', 'escolas_ativas_educacao_profissional',
+  'cursos_tecnicos', 'matriculas_cursos_tecnicos', 'ano_censo_superior', 'instituicoes_presenciais',
+  'cursos_superiores_presenciais', 'cursos_superiores_ead',
+]
+
+function normalizeIndicators(row = {}) {
+  const result = { cd_mun: codeKey(row.cd_mun), nm_mun: stringOrNull(row.nm_mun) }
+  for (const key of INDICATOR_KEYS) result[key] = numberOrNull(row[key])
+  return result
+}
+
+function normalizeProfile(payload = {}) {
+  const education = {}
+  for (const key of EDUCATION_KEYS) education[key] = numberOrNull(payload.educacao?.[key])
+  return {
+    codigo: codeKey(payload.cd_mun),
+    nome: stringOrNull(payload.nm_mun),
+    indicadores: normalizeIndicators(payload.indicadores || {}),
+    educacao: education,
+  }
+}
+
+const profileCache = new Map()
+let indicatorsCache = null
+
+/** Ficha de um município: indicadores do IBGE + resumo da educação (GET /municipios/{cd_mun}). */
+export async function getMunicipalityProfile(codigo, { signal } = {}) {
+  if (USE_MOCK || !codigo) return null
+  if (profileCache.has(codigo)) return profileCache.get(codigo)
+  const profile = normalizeProfile(await apiGet(`/municipios/${codigo}`, {}, { signal }))
+  profileCache.set(codigo, profile)
+  return profile
+}
+
+/** Indicadores dos 27 municípios (GET /municipios/indicadores), usados para comparar com a RMS. */
+export async function getMunicipalityIndicators({ signal } = {}) {
+  if (USE_MOCK) return []
+  if (indicatorsCache) return indicatorsCache
+  indicatorsCache = extractRows(await apiGet('/municipios/indicadores', {}, { signal })).map(normalizeIndicators)
+  return indicatorsCache
 }

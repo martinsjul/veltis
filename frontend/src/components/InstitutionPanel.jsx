@@ -8,10 +8,18 @@ import {
   BookOpen,
   Database,
   Users,
+  BarChart3,
 } from 'lucide-react'
+import { matchingCourses } from '../utils/institution'
 
-export default function InstitutionPanel({ institution, onClose }) {
+export default function InstitutionPanel({ institution, onClose, cursoQuery = '', onOpenMunicipality }) {
   if (!institution) return null
+
+  // Com uma busca por curso ativa, os cursos que casam vêm primeiro e ficam destacados.
+  const matched = new Set(cursoQuery ? matchingCourses(institution, cursoQuery) : [])
+  const courses = matched.size
+    ? [...institution.cursos.filter((curso) => matched.has(curso)), ...institution.cursos.filter((curso) => !matched.has(curso))]
+    : institution.cursos || []
 
   return (
     <aside className="detail-panel">
@@ -46,6 +54,12 @@ export default function InstitutionPanel({ institution, onClose }) {
           {institution.precisaoLocalizacao && (
             <InfoRow icon={<MapPin size={17} />} label="Precisão do ponto no mapa" value={precisionLabel(institution.precisaoLocalizacao)} />
           )}
+          {onOpenMunicipality && (
+            <button type="button" className="panel-link-button" onClick={onOpenMunicipality}>
+              <BarChart3 size={15} />
+              Ver dados demográficos de {institution.municipio}
+            </button>
+          )}
         </section>
 
         <section className="detail-section">
@@ -74,12 +88,17 @@ export default function InstitutionPanel({ institution, onClose }) {
           </section>
         )}
 
-        {institution.cursos?.length > 0 && (
+        {courses.length > 0 && (
           <section className="detail-section">
             <div className="section-title">Cursos e ofertas</div>
+            {matched.size > 0 && (
+              <p className="demo-note course-match-summary">
+                {matched.size} de {courses.length} cursos correspondem a <strong>{cursoQuery}</strong>.
+              </p>
+            )}
             <div className="course-list">
-              {institution.cursos.map((curso) => (
-                <CourseCard curso={curso} key={curso.id} />
+              {courses.map((curso) => (
+                <CourseCard curso={curso} highlight={matched.has(curso)} key={curso.id} />
               ))}
             </div>
           </section>
@@ -89,15 +108,16 @@ export default function InstitutionPanel({ institution, onClose }) {
   )
 }
 
-function CourseCard({ curso }) {
+function CourseCard({ curso, highlight = false }) {
   const isTechnical = curso.tipo === 'tecnico'
   const courseSource = isTechnical ? 'INEP — Censo Escolar' : 'MEC — Censo da Educação Superior'
 
   return (
-    <article className="course-card">
+    <article className={`course-card ${highlight ? 'course-card-match' : ''}`}>
       <div className="course-card-header">
         <div>
           <span className="course-source">{courseSource}</span>
+          {highlight && <span className="match-badge">Corresponde à busca</span>}
           <h3>{curso.nome}</h3>
         </div>
         <span className="course-year">{curso.anoRegistro || '—'}</span>
@@ -113,8 +133,6 @@ function CourseCard({ curso }) {
           <div className="course-data-grid">
             <CourseData label="Área profissional" value={curso.areaProfissional} />
             <CourseData label="ID do curso técnico" value={curso.codigoCurso} />
-            <CourseData label="ID da área profissional" value={curso.codigoAreaProfissional} />
-            <CourseData label="Quantidade de cursos" value={curso.quantidadeCursoTecnico} />
             <CourseData icon={<Users size={13} />} label="Matrículas técnicas" value={curso.matriculas} />
           </div>
         </>
@@ -123,14 +141,9 @@ function CourseCard({ curso }) {
           <div className="course-data-grid">
             <CourseData label="Grau acadêmico" value={curso.grau} />
             <CourseData label="Modalidade" value={curso.modalidade} />
-            <CourseData label="Nível acadêmico" value={curso.nivel} />
             <CourseData label="Área geral CINE" value={curso.areaGeral} />
-            <CourseData label="Área específica CINE" value={curso.areaEspecifica} />
             <CourseData label="Gratuito" value={formatBoolean(curso.gratuito)} />
-            <CourseData label="Dimensão do registro" value={curso.dimensao} />
-            <CourseData label="ID da oferta" value={curso.idOferta} />
             <CourseData label="ID do curso" value={curso.codigoCurso} />
-            <CourseData label="Quantidade no registro" value={curso.quantidadeCurso} />
             <CourseData icon={<GraduationCap size={13} />} label="Vagas totais" value={curso.vagas} />
             <CourseData icon={<Users size={13} />} label="Matrículas" value={curso.matriculas} />
           </div>

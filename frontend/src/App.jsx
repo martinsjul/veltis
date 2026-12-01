@@ -3,14 +3,16 @@ import { AlertTriangle, PanelRightOpen } from 'lucide-react'
 import FilterSidebar from './components/FilterSidebar'
 import InstitutionPanel from './components/InstitutionPanel'
 import MapView from './components/MapView'
+import MunicipalityPanel from './components/MunicipalityPanel'
 import { getCatalogData, getMapInstitutions } from './services/institutionService'
-import { matchesQuery, normalizarTexto } from './utils/institution'
+import { matchesCourse, matchesQuery, matchingCourses, normalizarTexto } from './utils/institution'
 
 const MIN_SEARCH_LENGTH = 2
 const SEARCH_DEBOUNCE_MS = 350
 
 const INITIAL_FILTERS = {
   query: '',
+  curso: '',
   municipio: '',
   niveis: [],
   redes: [],
@@ -28,6 +30,8 @@ export default function App() {
   const [error, setError] = useState('')
   const [institutionsError, setInstitutionsError] = useState('')
   const [debouncedQuery, setDebouncedQuery] = useState('')
+  const [debouncedCurso, setDebouncedCurso] = useState('')
+  const [municipalityPanelOpen, setMunicipalityPanelOpen] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -60,6 +64,14 @@ export default function App() {
     return () => clearTimeout(timer)
   }, [filters.query])
 
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedCurso(filters.curso.trim()), SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [filters.curso])
+
+  // Só filtra por curso com pelo menos 2 letras (igual à API).
+  const activeCourse = debouncedCurso.length >= MIN_SEARCH_LENGTH ? debouncedCurso : ''
+
   const municipalities = useMemo(
     () => municipalityOptions.map((item) => (typeof item === 'string' ? item : item.nome)).filter(Boolean),
     [municipalityOptions],
@@ -74,11 +86,20 @@ export default function App() {
       : null
     if (match) return { municipioCodigo: match.codigo || '', municipioNome: match.nome, busca: '' }
     if (filters.municipio) return { municipioCodigo: '', municipioNome: filters.municipio, busca: '' }
-    if (debouncedQuery.length >= MIN_SEARCH_LENGTH) return { municipioCodigo: '', municipioNome: '', busca: debouncedQuery }
+    // Sem município: nome e/ou curso são buscados na API. Com município, o curso é filtrado aqui,
+    // sobre a lista já carregada (cada instituição já traz os seus cursos).
+    const hasName = debouncedQuery.length >= MIN_SEARCH_LENGTH
+    if (hasName || activeCourse) {
+      return { municipioCodigo: '', municipioNome: '', busca: hasName ? debouncedQuery : '', curso: activeCourse }
+    }
     return null
-  }, [filters.municipio, debouncedQuery, municipalityOptions])
+  }, [filters.municipio, debouncedQuery, activeCourse, municipalityOptions])
 
+<<<<<<< Updated upstream
   const scopeKey = scope ? `${scope.municipioCodigo}|${scope.municipioNome}|${scope.busca}` : ''
+=======
+  const scopeKey = scope ? `${scope.municipioCodigo}|${scope.municipioNome}|${scope.busca}|${scope.curso || ''}|${scope.todos ? 'todos' : ''}` : ''
+>>>>>>> Stashed changes
 
   useEffect(() => {
     if (!scope) {
@@ -114,23 +135,80 @@ export default function App() {
   const filteredInstitutions = useMemo(() => {
     return institutions.filter((institution) => {
       const queryMatches = matchesQuery(institution, debouncedQuery)
+<<<<<<< Updated upstream
       const municipioMatches = !filters.municipio || normalizarTexto(institution.municipio || '') === normalizarTexto(filters.municipio)
+=======
+      const cursoMatches = matchesCourse(institution, activeCourse)
+      const municipioMatches = !filters.municipio || filters.municipio === ALL_MUNICIPALITIES || normalizarTexto(institution.municipio || '') === normalizarTexto(filters.municipio)
+>>>>>>> Stashed changes
       const nivelMatches = !filters.niveis.length || filters.niveis.includes(institution.categoria)
       const redeMatches = !filters.redes.length || filters.redes.includes(institution.rede)
 
-      return queryMatches && municipioMatches && nivelMatches && redeMatches
+      return queryMatches && cursoMatches && municipioMatches && nivelMatches && redeMatches
     })
-  }, [institutions, filters.municipio, filters.niveis, filters.redes, debouncedQuery])
+  }, [institutions, filters.municipio, filters.niveis, filters.redes, debouncedQuery, activeCourse])
 
+  // Instituições que oferecem o curso pesquisado, com os nomes dos cursos que casaram.
+  const courseResults = useMemo(() => {
+    if (!activeCourse) return []
+    return filteredInstitutions.map((institution) => ({
+      institution,
+      matches: [...new Set(matchingCourses(institution, activeCourse).map((curso) => curso.nome))],
+    }))
+  }, [filteredInstitutions, activeCourse])
+
+<<<<<<< Updated upstream
+=======
+  const institutionsWithLocationCount = useMemo(() => filteredInstitutions.filter((institution) => {
+    const latitude = Number(institution.latitude)
+    const longitude = Number(institution.longitude)
+    return institution.latitude !== null && institution.latitude !== undefined && institution.latitude !== ''
+      && institution.longitude !== null && institution.longitude !== undefined && institution.longitude !== ''
+      && Number.isFinite(latitude) && Number.isFinite(longitude)
+      && latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180
+  }).length, [filteredInstitutions])
+
+  const institutionsWithoutLocation = useMemo(() => filteredInstitutions.filter((institution) => {
+    if (institution.latitude === null || institution.latitude === undefined || institution.latitude === ''
+      || institution.longitude === null || institution.longitude === undefined || institution.longitude === '') return true
+    const latitude = Number(institution.latitude)
+    const longitude = Number(institution.longitude)
+    return !Number.isFinite(latitude) || !Number.isFinite(longitude)
+      || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180
+  }), [filteredInstitutions])
+
+  // Município dos dados demográficos: o da instituição aberta; senão, o do filtro.
+  const municipalityTarget = useMemo(() => {
+    const byCode = selectedInstitution?.codigoMunicipio
+      ? municipalityOptions.find((item) => item.codigo === selectedInstitution.codigoMunicipio)
+      : null
+    if (byCode) return byCode
+    if (filters.municipio && filters.municipio !== ALL_MUNICIPALITIES) {
+      return municipalityOptions.find((item) => normalizarTexto(item.nome || '') === normalizarTexto(filters.municipio)) || null
+    }
+    return null
+  }, [selectedInstitution, filters.municipio, municipalityOptions])
+
+>>>>>>> Stashed changes
   const updateFilters = useCallback((patch) => {
     setFilters((current) => ({ ...current, ...patch }))
     setSelectedInstitution(null)
+    // Ao escolher um município, os dados demográficos dele abrem no painel da direita.
+    if ('municipio' in patch) setMunicipalityPanelOpen(Boolean(patch.municipio) && patch.municipio !== ALL_MUNICIPALITIES)
+  }, [])
+
+  const handleSelectInstitution = useCallback((institution) => {
+    setSelectedInstitution(institution)
+    if (institution) setMunicipalityPanelOpen(false)
   }, [])
 
   function resetFilters() {
     setFilters(INITIAL_FILTERS)
     setSelectedInstitution(null)
+    setMunicipalityPanelOpen(false)
   }
+
+  const showMunicipalityPanel = municipalityPanelOpen && Boolean(municipalityTarget)
 
   return (
     <div className="app-shell">
@@ -138,6 +216,14 @@ export default function App() {
         filters={filters}
         onChange={updateFilters}
         municipalities={municipalities}
+<<<<<<< Updated upstream
+=======
+        institutionsWithoutLocation={institutionsWithoutLocation}
+        onSelectInstitution={handleSelectInstitution}
+        courseResults={courseResults}
+        canOpenMunicipality={Boolean(municipalityTarget) && filters.municipio !== '' && filters.municipio !== ALL_MUNICIPALITIES}
+        onOpenMunicipality={() => { setSelectedInstitution(null); setMunicipalityPanelOpen(true) }}
+>>>>>>> Stashed changes
         resultCount={filteredInstitutions.length}
         totalCount={institutions.length}
         hasScope={Boolean(scope)}
@@ -152,7 +238,7 @@ export default function App() {
           municipalitiesGeoJson={municipalitiesGeoJson}
           selectedMunicipality={filters.municipio}
           selectedInstitution={selectedInstitution}
-          onSelect={setSelectedInstitution}
+          onSelect={handleSelectInstitution}
         />
 
         <div className="map-status">
@@ -182,7 +268,23 @@ export default function App() {
 
       </main>
 
-      {selectedInstitution && (
+      {showMunicipalityPanel && (
+        <>
+          <button
+            type="button"
+            className="mobile-detail-backdrop"
+            onClick={() => setMunicipalityPanelOpen(false)}
+            aria-label="Fechar dados do município"
+          />
+          <MunicipalityPanel
+            key={municipalityTarget.codigo || municipalityTarget.nome}
+            municipio={municipalityTarget}
+            onClose={() => setMunicipalityPanelOpen(false)}
+          />
+        </>
+      )}
+
+      {!showMunicipalityPanel && selectedInstitution && (
         <>
           <button
             type="button"
@@ -192,12 +294,14 @@ export default function App() {
           />
           <InstitutionPanel
             institution={selectedInstitution}
+            cursoQuery={activeCourse}
+            onOpenMunicipality={municipalityTarget ? () => setMunicipalityPanelOpen(true) : undefined}
             onClose={() => setSelectedInstitution(null)}
           />
         </>
       )}
 
-      {!selectedInstitution && (
+      {!showMunicipalityPanel && !selectedInstitution && (
         <div className="map-tip">
           <PanelRightOpen size={16} />
           Escolha um município (ou pesquise) e selecione um ponto para ver os detalhes
