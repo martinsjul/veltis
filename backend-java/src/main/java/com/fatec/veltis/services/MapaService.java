@@ -20,14 +20,10 @@ import com.fatec.veltis.repositories.CampusRepository;
 import com.fatec.veltis.repositories.CursoSuperiorRepository;
 import com.fatec.veltis.repositories.EscolaRepository;
 
-/**
- * Lista única de escolas e faculdades com latitude e longitude, para os pinos do mapa.
- * É o endpoint que o frontend do Veltis usa.
- */
+
 @Service
 public class MapaService {
 
-    /** Tipos de pino aceitos no filtro ?tipo= */
     public enum TipoNoMapa { ESCOLA, ETEC, FATEC, FACULDADE }
 
     private final EscolaRepository escolaRepository;
@@ -60,7 +56,6 @@ public class MapaService {
         }
 
         if (tipos.contains(TipoNoMapa.FATEC) || tipos.contains(TipoNoMapa.FACULDADE)) {
-            // Cursos agrupados por "instituição|município" para achar os cursos de cada campus (RN-09).
             Map<String, List<CursoSuperior>> cursosPorLocal = cursoSuperiorRepository.buscar(municipio, null).stream()
                     .collect(Collectors.groupingBy(c -> chave(c.getInstituicao().getCodigoIes(), c.getMunicipio().getCodigo())));
 

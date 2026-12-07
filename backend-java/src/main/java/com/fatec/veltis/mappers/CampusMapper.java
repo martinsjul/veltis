@@ -9,7 +9,6 @@ public final class CampusMapper {
     private CampusMapper() {
     }
 
-    /** Instituição e município são associados pelo service. */
     public static Campus toEntity(CampusRequest dto) {
         Campus c = new Campus();
         copiar(dto, c);

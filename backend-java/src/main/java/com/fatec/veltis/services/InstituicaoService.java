@@ -61,13 +61,11 @@ public class InstituicaoService {
         return InstituicaoMapper.toResponse(instituicao);
     }
 
-    /** Regra: apagar a instituição apaga também seus campi e cursos (cascade no 1:N). */
     @Transactional
     public void excluir(Long codigoIes) {
         instituicaoRepository.delete(obter(codigoIes));
     }
 
-    /** Navegação 1:N: campi da instituição. */
     @Transactional(readOnly = true)
     public List<CampusResponse> listarCampi(Long codigoIes) {
         return obter(codigoIes).getCampi().stream()
@@ -76,7 +74,6 @@ public class InstituicaoService {
                 .toList();
     }
 
-    /** Navegação 1:N: cursos superiores da instituição. */
     @Transactional(readOnly = true)
     public List<CursoSuperiorResponse> listarCursos(Long codigoIes) {
         return obter(codigoIes).getCursos().stream()

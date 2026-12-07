@@ -28,21 +28,6 @@ import com.fatec.veltis.repositories.EscolaRepository;
 import com.fatec.veltis.repositories.InstituicaoRepository;
 import com.fatec.veltis.repositories.MunicipioRepository;
 
-/**
- * Seeding: ao iniciar a aplicação, carrega no H2 os dados REAIS da RMS que
- * estão em src/main/resources/seed (exportados do banco do Veltis):
- *
- *   municipios.csv            27 municípios (IBGE, Censo 2022)
- *   cursos_tecnicos.csv       catálogo de cursos técnicos (Censo Escolar 2025)
- *   escolas.csv               1.806 escolas (Censo Escolar 2025)
- *   localizacoes_escolas.csv  pontos oficiais (Catálogo de Escolas do INEP / SEDUC-SP)
- *   escola_curso_tecnico.csv  quais escolas oferecem quais cursos (N:N)
- *   instituicoes.csv          faculdades com curso presencial na RMS (Censo Superior 2024)
- *   campi.csv                 39 campi com latitude e longitude (levantamento da equipe)
- *   cursos_superiores.csv     cursos presenciais por município de oferta
- *
- * Só roda se o banco estiver vazio, então reiniciar não duplica nada.
- */
 @Component
 @ConditionalOnProperty(name = "veltis.seed.ativo", havingValue = "true", matchIfMissing = true)
 public class DadosIniciais implements CommandLineRunner {

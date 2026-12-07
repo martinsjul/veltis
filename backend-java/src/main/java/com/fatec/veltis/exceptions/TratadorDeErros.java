@@ -26,10 +26,6 @@ import com.fatec.veltis.dtos.ErroResponse.CampoInvalido;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-/**
- * Transforma as exceções em respostas JSON com o status HTTP certo.
- * Assim os controllers e services não precisam montar respostas de erro.
- */
 @RestControllerAdvice
 public class TratadorDeErros {
 

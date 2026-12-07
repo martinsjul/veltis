@@ -21,7 +21,6 @@ import com.fatec.veltis.repositories.CursoSuperiorRepository;
 import com.fatec.veltis.repositories.EscolaRepository;
 import com.fatec.veltis.repositories.MunicipioRepository;
 
-/** Regras de negócio dos municípios. */
 @Service
 public class MunicipioService {
 
@@ -30,7 +29,6 @@ public class MunicipioService {
     private final CampusRepository campusRepository;
     private final CursoSuperiorRepository cursoSuperiorRepository;
 
-    // Injeção de dependência pelo construtor: o Spring entrega os repositories prontos.
     public MunicipioService(MunicipioRepository municipioRepository, EscolaRepository escolaRepository,
                             CampusRepository campusRepository, CursoSuperiorRepository cursoSuperiorRepository) {
         this.municipioRepository = municipioRepository;
@@ -68,11 +66,9 @@ public class MunicipioService {
         }
         Municipio municipio = obter(codigo);
         MunicipioMapper.copiar(dto, municipio);
-        // Dentro de @Transactional, o Hibernate grava a alteração sozinho ao final (dirty checking).
         return MunicipioMapper.toResponse(municipio);
     }
 
-    /** Regra: não apaga município que ainda tem escolas, campi ou cursos (integridade referencial). */
     @Transactional
     public void excluir(String codigo) {
         Municipio municipio = obter(codigo);
@@ -85,7 +81,6 @@ public class MunicipioService {
         municipioRepository.delete(municipio);
     }
 
-    /** Navegação 1:N: as escolas do município, paginadas. */
     @Transactional(readOnly = true)
     public Page<EscolaResumoResponse> listarEscolas(String codigo, Pageable pageable) {
         obter(codigo);

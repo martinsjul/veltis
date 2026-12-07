@@ -9,14 +9,8 @@ import com.fatec.veltis.entities.Campus;
 import com.fatec.veltis.entities.CursoSuperior;
 import com.fatec.veltis.entities.Escola;
 
-/**
- * Monta o item do mapa a partir de uma Escola ou de um Campus.
- * O formato é igual ao do endpoint /mapa/instituicoes da API Python,
- * para o frontend funcionar com qualquer um dos dois backends.
- */
 public final class MapaMapper {
 
-    /** Edições usadas nos dados de demonstração. */
     public static final int ANO_CENSO_ESCOLAR = 2025;
     public static final int ANO_CENSO_SUPERIOR = 2024;
 
@@ -57,7 +51,6 @@ public final class MapaMapper {
                 cursos);
     }
 
-    /** cursosNoMunicipio = cursos da instituição oferecidos no município do campus (RN-09). */
     public static InstituicaoNoMapaResponse doCampus(Campus c, List<CursoSuperior> cursosNoMunicipio) {
         List<CursoNoMapaResponse> cursos = cursosNoMunicipio.stream()
                 .sorted(Comparator.comparing(CursoSuperior::getNome))
@@ -99,7 +92,6 @@ public final class MapaMapper {
                 cursos);
     }
 
-    /** "18013280" -> "18013-280". */
     static String formatarCep(String cep) {
         if (cep == null || cep.length() != 8) {
             return null;

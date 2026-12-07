@@ -58,10 +58,7 @@ public class CursoTecnicoService {
         return CursoTecnicoMapper.toResponse(curso);
     }
 
-    /**
-     * O curso está do lado INVERSO do N:N: antes de apagá-lo é preciso tirar
-     * o curso de cada escola (lado dono), senão a FK da tabela de junção impede.
-     */
+
     @Transactional
     public void excluir(Long codigo) {
         CursoTecnico curso = obter(codigo);
@@ -71,7 +68,6 @@ public class CursoTecnicoService {
         cursoTecnicoRepository.delete(curso);
     }
 
-    /** Navegação pelo lado inverso do N:N: quais escolas oferecem este curso. */
     @Transactional(readOnly = true)
     public List<EscolaResumoResponse> listarEscolas(Long codigo) {
         return obter(codigo).getEscolas().stream()

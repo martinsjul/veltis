@@ -15,11 +15,7 @@ import com.fatec.veltis.enums.Dependencia;
 
 public interface EscolaRepository extends JpaRepository<Escola, Long> {
 
-  /**
-   * 
-   * 
-   * @EntityGraph
-   */
+
   @EntityGraph(attributePaths = { "municipio", "localizacao" })
   @Query("""
       SELECT e FROM Escola e

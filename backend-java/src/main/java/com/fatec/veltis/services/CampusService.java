@@ -38,10 +38,7 @@ public class CampusService {
         return CampusMapper.toResponse(obter(id));
     }
 
-    /**
-     * Cria o campus e faz as duas associações N:1 a partir dos códigos do JSON.
-     * Se a instituição ou o município não existem, devolve 404 (não cria campus "solto").
-     */
+    
     @Transactional
     public CampusResponse criar(CampusRequest dto) {
         Campus campus = CampusMapper.toEntity(dto);
