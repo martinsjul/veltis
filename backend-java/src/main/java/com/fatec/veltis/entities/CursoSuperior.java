@@ -14,15 +14,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-/**
- * Curso de graduação presencial oferecido por uma instituição em um município.
- *
- * Regra RN-09: o município do curso é o LOCAL DE OFERTA, não a sede da instituição.
- *
- * Relacionamentos (esta classe é a DONA dos dois):
- *  - N:1 com InstituicaoEnsinoSuperior (FK instituicao_codigo)
- *  - N:1 com Municipio                 (FK municipio_codigo)
- */
 @Entity
 @Table(name = "curso_superior")
 public class CursoSuperior {
@@ -31,7 +22,6 @@ public class CursoSuperior {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Código do curso no e-MEC/INEP (co_curso). Único. */
     @Column(name = "codigo_emec", nullable = false, unique = true)
     private Long codigoEmec;
 
@@ -42,7 +32,6 @@ public class CursoSuperior {
     @Column(length = 30)
     private GrauAcademico grau;
 
-    /** Área geral CINE (classificação internacional). */
     @Column(length = 150)
     private String area;
 

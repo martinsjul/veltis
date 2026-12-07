@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** Confere no H2 as tabelas e chaves estrangeiras que o README manda mostrar na apresentação. */
 @SpringBootTest
 class ConsultasDoReadmeTest {
 

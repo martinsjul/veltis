@@ -10,25 +10,16 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
-/**
- * Curso técnico do catálogo do INEP (ex.: Técnico em Informática).
- *
- * N:N com Escola: um curso é oferecido por várias escolas e uma escola
- * oferece vários cursos. Aqui é o lado INVERSO (mappedBy): a tabela de
- * junção escola_curso_tecnico é controlada pela Escola.
- */
 @Entity
 @Table(name = "curso_tecnico")
 public class CursoTecnico {
 
-    /** Código do curso no Censo Escolar. */
     @Id
     private Long codigo;
 
     @Column(nullable = false, length = 150)
     private String nome;
 
-    /** Área profissional (ex.: Informação e Comunicação). */
     @Column(length = 150)
     private String area;
 

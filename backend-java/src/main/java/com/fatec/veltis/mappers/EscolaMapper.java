@@ -12,18 +12,11 @@ import com.fatec.veltis.dtos.LocalizacaoResponse;
 import com.fatec.veltis.entities.Escola;
 import com.fatec.veltis.entities.LocalizacaoEscola;
 
-/**
- * Converte Escola <-> DTOs.
- *
- * Os relacionamentos viram DTOs pequenos (MunicipioResumoResponse, CursoTecnicoResponse).
- * Assim o JSON nunca entra em ciclo (escola -> município -> escolas -> município...).
- */
 public final class EscolaMapper {
 
     private EscolaMapper() {
     }
 
-    /** O município não vem aqui: o service busca pelo código e associa. */
     public static Escola toEntity(EscolaRequest dto) {
         Escola e = new Escola();
         e.setCodigoInep(dto.codigoInep());

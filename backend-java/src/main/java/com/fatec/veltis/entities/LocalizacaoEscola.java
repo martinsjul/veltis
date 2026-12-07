@@ -10,13 +10,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
-/**
- * Ponto da escola no mapa (latitude e longitude em WGS 84).
- *
- * Relacionamento 1:1 com Escola. Esta classe é a DONA do relacionamento:
- * a coluna escola_codigo (FK, única) fica nesta tabela. "unique = true"
- * garante no banco que uma escola tem no máximo uma localização.
- */
 @Entity
 @Table(name = "localizacao_escola")
 public class LocalizacaoEscola {
@@ -31,11 +24,9 @@ public class LocalizacaoEscola {
     @Column(nullable = false)
     private Double longitude;
 
-    /** De onde veio o ponto: Catálogo de Escolas do INEP, SEDUC-SP ou geocodificação. */
     @Column(nullable = false, length = 120)
     private String fonte;
 
-    /** oficial, numero, numero_aproximado ou logradouro (DEC-002). */
     @Column(nullable = false, length = 20)
     private String precisao;
 

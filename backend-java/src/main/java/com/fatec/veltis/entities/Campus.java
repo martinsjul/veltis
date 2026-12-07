@@ -15,19 +15,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
-/**
- * Local de oferta (campus) de uma instituição de ensino superior, com latitude e longitude.
- *
- * O INEP não publica coordenadas das faculdades; os 39 campi da RMS foram
- * levantados pela equipe (DEC-001).
- *
- * Relacionamentos (esta classe é a DONA dos dois):
- *  - N:1 com InstituicaoEnsinoSuperior (FK instituicao_codigo)
- *  - N:1 com Municipio                 (FK municipio_codigo)
- */
 @Entity
-@Table(name = "campus",
-       uniqueConstraints = @UniqueConstraint(columnNames = {"instituicao_codigo", "municipio_codigo", "nome"}))
+@Table(name = "campus", uniqueConstraints = @UniqueConstraint(columnNames = { "instituicao_codigo", "municipio_codigo",
+        "nome" }))
 public class Campus {
 
     @Id

@@ -27,10 +27,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 
-/**
- * Endpoints dos municípios. O controller só recebe a requisição, chama o service
- * e devolve a resposta HTTP; as regras ficam no MunicipioService.
- */
 @RestController
 @RequestMapping("/municipios")
 @Tag(name = "Municípios", description = "Os 27 municípios da Região Metropolitana de Sorocaba")
@@ -50,7 +46,8 @@ public class MunicipioController {
 
     @GetMapping("/{codigo}")
     @Operation(summary = "Busca um município pelo código IBGE")
-    public MunicipioResponse buscar(@PathVariable @Pattern(regexp = "\\d{7}", message = "Use o código IBGE com 7 dígitos.") String codigo) {
+    public MunicipioResponse buscar(
+            @PathVariable @Pattern(regexp = "\\d{7}", message = "Use o código IBGE com 7 dígitos.") String codigo) {
         return service.buscar(codigo);
     }
 
@@ -77,7 +74,7 @@ public class MunicipioController {
     @GetMapping("/{codigo}/escolas")
     @Operation(summary = "Escolas do município (relacionamento 1:N), paginadas: ?page=0&size=20")
     public Page<EscolaResumoResponse> escolas(@PathVariable String codigo,
-                                              @PageableDefault(size = 20, sort = "nome", direction = Sort.Direction.ASC) Pageable pageable) {
+            @PageableDefault(size = 20, sort = "nome", direction = Sort.Direction.ASC) Pageable pageable) {
         return service.listarEscolas(codigo, pageable);
     }
 }

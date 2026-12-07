@@ -21,19 +21,10 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
-/**
- * Escola do Censo Escolar (INEP).
- *
- * Relacionamentos:
- *  - N:1 com Municipio   (chave estrangeira municipio_codigo nesta tabela)
- *  - 1:1 com LocalizacaoEscola (a chave estrangeira fica na tabela da localização)
- *  - N:N com CursoTecnico (tabela de junção escola_curso_tecnico; a Escola é a dona)
- */
 @Entity
 @Table(name = "escola")
 public class Escola {
 
-    /** Código INEP da escola: vem da fonte oficial, por isso não é gerado pelo banco. */
     @Id
     @Column(name = "codigo_inep")
     private Long codigoInep;
@@ -61,38 +52,20 @@ public class Escola {
     @Column(name = "oferece_ensino_medio", nullable = false)
     private boolean ofereceEnsinoMedio;
 
-    /**
-     * Lado dono do relacionamento N:1. Cria a coluna municipio_codigo (FK para municipio.codigo).
-     * LAZY: o município só é buscado no banco quando alguém usa getMunicipio().
-     */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "municipio_codigo", nullable = false)
     private Municipio municipio;
 
-    /**
-     * Lado inverso do 1:1. A FK escola_codigo fica na tabela localizacao_escola.
-     * cascade ALL + orphanRemoval: salvar/apagar a escola salva/apaga a localização junto.
-     */
     @OneToOne(mappedBy = "escola", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private LocalizacaoEscola localizacao;
 
-    /**
-     * Lado dono do N:N. @JoinTable descreve a tabela de junção:
-     * escola_curso_tecnico (escola_codigo -> escola, curso_codigo -> curso_tecnico).
-     */
     @ManyToMany
-    @JoinTable(
-            name = "escola_curso_tecnico",
-            joinColumns = @JoinColumn(name = "escola_codigo"),
-            inverseJoinColumns = @JoinColumn(name = "curso_codigo"))
+    @JoinTable(name = "escola_curso_tecnico", joinColumns = @JoinColumn(name = "escola_codigo"), inverseJoinColumns = @JoinColumn(name = "curso_codigo"))
     private Set<CursoTecnico> cursosTecnicos = new HashSet<>();
 
     public Escola() {
     }
 
-    // ------------------------------------------------------------ regras do domínio
-
-    /** ETECs aparecem no Censo como escolas estaduais cujo nome começa com "ETEC ". */
     public boolean isEtec() {
         return dependencia == Dependencia.ESTADUAL && nome != null && nome.toUpperCase().startsWith("ETEC ");
     }
@@ -101,7 +74,6 @@ public class Escola {
         return situacao == SituacaoFuncionamento.EM_ATIVIDADE;
     }
 
-    /** Mantém os dois lados do N:N em sincronia. */
     public void adicionarCursoTecnico(CursoTecnico curso) {
         cursosTecnicos.add(curso);
         curso.getEscolas().add(this);
@@ -112,7 +84,6 @@ public class Escola {
         curso.getEscolas().remove(this);
     }
 
-    /** Liga a localização à escola (os dois lados do 1:1). null remove a localização. */
     public void definirLocalizacao(LocalizacaoEscola nova) {
         if (nova == null) {
             if (this.localizacao != null) {
@@ -123,8 +94,6 @@ public class Escola {
         }
         this.localizacao = nova;
     }
-
-    // ------------------------------------------------------------ getters e setters
 
     public Long getCodigoInep() {
         return codigoInep;
@@ -206,7 +175,6 @@ public class Escola {
         return cursosTecnicos;
     }
 
-    // Duas escolas são a mesma se têm o mesmo código INEP (necessário para o Set do N:N).
     @Override
     public boolean equals(Object o) {
         if (this == o) {

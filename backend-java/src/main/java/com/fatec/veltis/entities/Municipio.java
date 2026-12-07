@@ -9,12 +9,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
-/**
- * Município da Região Metropolitana de Sorocaba (IBGE).
- *
- * A chave primária é o código IBGE de 7 dígitos (ex.: 3552205 = Sorocaba),
- * o mesmo código usado em todas as fontes oficiais.
- */
 @Entity
 @Table(name = "municipio")
 public class Municipio {
@@ -32,14 +26,9 @@ public class Municipio {
     @Column(name = "area_km2")
     private Double areaKm2;
 
-    /**
-     * Lado inverso do relacionamento 1:N com Escola.
-     * "mappedBy" diz que quem guarda a chave estrangeira é o campo "municipio" da Escola.
-     */
     @OneToMany(mappedBy = "municipio")
     private List<Escola> escolas = new ArrayList<>();
 
-    /** Campi de faculdades que ficam neste município (lado inverso). */
     @OneToMany(mappedBy = "municipio")
     private List<Campus> campi = new ArrayList<>();
 
