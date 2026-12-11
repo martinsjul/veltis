@@ -827,3 +827,234 @@ button {
 .maplibregl-ctrl-attrib a {
   color: #315f65;
 }
+<<<<<<< Updated upstream
+=======
+
+/* ---------------------------------------------------------------- busca por curso */
+.section-label-spaced {
+  display: block;
+  margin-top: 14px;
+}
+.course-results {
+  margin-top: 22px;
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+}
+.course-results-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent-dark);
+  font-size: 12px;
+  font-weight: 800;
+}
+.course-results-heading strong {
+  display: inline-grid;
+  place-items: center;
+  min-width: 21px;
+  height: 21px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-size: 11px;
+}
+.course-results-list {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.course-results-list button {
+  width: 100%;
+  display: grid;
+  gap: 3px;
+  padding: 9px 10px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+}
+.course-results-list button:hover {
+  border-color: #91c8c3;
+  background: #f3faf9;
+}
+.course-results-list button span {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.course-results-list button small {
+  color: var(--ink-soft);
+  font-size: 10px;
+}
+.course-results-list button em {
+  color: var(--accent-dark);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.course-card-match {
+  border-color: #91c8c3;
+  box-shadow: 0 0 0 3px rgba(14, 124, 121, 0.08);
+}
+.match-badge {
+  display: inline-block;
+  margin: 3px 0 0 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 10px;
+  font-weight: 800;
+}
+.course-match-summary {
+  margin: 0 0 10px;
+}
+
+/* ---------------------------------------------------------------- dados demográficos */
+.panel-link-button {
+  width: 100%;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border: 1px solid #91c8c3;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 12px;
+  font-weight: 700;
+}
+.panel-link-button:hover {
+  background: #d3ece8;
+}
+.demo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.demo-stat {
+  display: grid;
+  gap: 3px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+.demo-stat span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #829499;
+  font-size: 11px;
+}
+.demo-stat strong {
+  font-family: Manrope, sans-serif;
+  font-size: 19px;
+  color: var(--ink);
+}
+.demo-stat small {
+  color: var(--accent-dark);
+  font-size: 10px;
+  font-weight: 700;
+}
+.demo-note {
+  margin: 10px 0 0;
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1.55;
+}
+.demo-subtitle {
+  margin: 16px 0 8px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+}
+.demo-bar {
+  margin-top: 10px;
+}
+.demo-bar-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.demo-bar-head strong {
+  color: var(--ink);
+}
+.demo-bar-track {
+  position: relative;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 999px;
+  background: #e6eeea;
+}
+.demo-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.demo-bar-mark {
+  position: absolute;
+  top: -3px;
+  width: 3px;
+  height: 14px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--warm);
+}
+.demo-stack {
+  display: flex;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e6eeea;
+}
+.demo-legend {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.demo-legend li {
+  display: grid;
+  grid-template-columns: 10px 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.demo-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.demo-legend strong {
+  color: var(--ink);
+}
+.demo-legend small {
+  min-width: 62px;
+  text-align: right;
+  color: #829499;
+  font-size: 10px;
+}
+.demo-sources .section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+@media (max-width: 460px) {
+  .demo-grid {
+    grid-template-columns: 1fr;
+  }
+}
+>>>>>>> Stashed changes

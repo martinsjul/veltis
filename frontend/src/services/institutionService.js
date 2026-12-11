@@ -225,6 +225,12 @@ export async function getMapInstitutions({ municipioCodigo = '', municipioNome =
   const params = {}
   if (municipioCodigo) params.municipio = municipioCodigo
   if (busca) params.busca = busca
+<<<<<<< Updated upstream
+=======
+  // Busca por curso no servidor (precisa da versão da API com ?curso=). Em APIs mais antigas o
+  // parâmetro é ignorado e o App refaz o filtro por curso no navegador, então o resultado é o mesmo.
+  if (curso) params.curso = curso
+>>>>>>> Stashed changes
   // A API omite escolas sem coordenadas por padrão. Incluí-las é essencial
   // para que o frontend possa exibi-las na lista abaixo dos filtros.
   params.incluir_sem_coordenada = true

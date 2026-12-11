@@ -1,4 +1,10 @@
+<<<<<<< Updated upstream
 import { Search, SlidersHorizontal, RotateCcw, MapPinned, MapPinOff } from 'lucide-react'
+=======
+import { Search, SlidersHorizontal, RotateCcw, MapPinned, MapPinOff, GraduationCap, BarChart3 } from 'lucide-react'
+
+const MAX_COURSE_RESULTS = 40
+>>>>>>> Stashed changes
 
 export default function FilterSidebar({
   filters,
@@ -9,6 +15,12 @@ export default function FilterSidebar({
   resultCount,
   totalCount,
   mapCount = totalCount,
+<<<<<<< Updated upstream
+=======
+  courseResults = [],
+  canOpenMunicipality = false,
+  onOpenMunicipality,
+>>>>>>> Stashed changes
   hasScope = false,
   loadingInstitutions = false,
   onReset,
@@ -122,6 +134,35 @@ export default function FilterSidebar({
             </div>
           </FilterField>
         </section>
+<<<<<<< Updated upstream
+=======
+
+        {hasScope && !loadingInstitutions && courseResults.length > 0 && (
+          <section className="course-results">
+            <div className="course-results-heading">
+              <GraduationCap size={16} />
+              <span>Quem oferece este curso</span>
+              <strong>{courseResults.length}</strong>
+            </div>
+            <ul className="course-results-list">
+              {courseResults.slice(0, MAX_COURSE_RESULTS).map(({ institution, matches }) => (
+                <li key={institution.id}>
+                  <button type="button" onClick={() => onSelectInstitution?.(institution)} title="Ver no mapa e abrir detalhes">
+                    <span>{institution.nome}</span>
+                    <small>{[institution.municipio, institution.rede].filter(Boolean).join(' · ')}</small>
+                    <em>{matches.slice(0, 3).join(' · ')}{matches.length > 3 ? ` · +${matches.length - 3}` : ''}</em>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {courseResults.length > MAX_COURSE_RESULTS && (
+              <p className="unlocated-description">
+                Mostrando {MAX_COURSE_RESULTS} de {courseResults.length}. Escolha um município para ver as demais.
+              </p>
+            )}
+          </section>
+        )}
+>>>>>>> Stashed changes
 
         {hasScope && !loadingInstitutions && institutionsWithoutLocation.length > 0 && (
           <section className="unlocated-section">

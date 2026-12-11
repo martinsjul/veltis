@@ -79,7 +79,11 @@ export default function App() {
     return null
   }, [filters.municipio, debouncedQuery, municipalityOptions])
 
+<<<<<<< Updated upstream
   const scopeKey = scope ? `${scope.municipioCodigo}|${scope.municipioNome}|${scope.busca}|${scope.todos ? 'todos' : ''}` : ''
+=======
+  const scopeKey = scope ? `${scope.municipioCodigo}|${scope.municipioNome}|${scope.busca}|${scope.curso || ''}|${scope.todos ? 'todos' : ''}` : ''
+>>>>>>> Stashed changes
 
   useEffect(() => {
     if (!scope) {
@@ -115,6 +119,10 @@ export default function App() {
   const filteredInstitutions = useMemo(() => {
     return institutions.filter((institution) => {
       const queryMatches = matchesQuery(institution, debouncedQuery)
+<<<<<<< Updated upstream
+=======
+      const cursoMatches = matchesCourse(institution, activeCourse)
+>>>>>>> Stashed changes
       const municipioMatches = !filters.municipio || filters.municipio === ALL_MUNICIPALITIES || normalizarTexto(institution.municipio || '') === normalizarTexto(filters.municipio)
       const nivelMatches = !filters.niveis.length || filters.niveis.includes(institution.categoria)
       const redeMatches = !filters.redes.length || filters.redes.includes(institution.rede)
@@ -123,6 +131,18 @@ export default function App() {
     })
   }, [institutions, filters.municipio, filters.niveis, filters.redes, debouncedQuery])
 
+<<<<<<< Updated upstream
+=======
+  // Instituições que oferecem o curso pesquisado, com os nomes dos cursos que casaram.
+  const courseResults = useMemo(() => {
+    if (!activeCourse) return []
+    return filteredInstitutions.map((institution) => ({
+      institution,
+      matches: [...new Set(matchingCourses(institution, activeCourse).map((curso) => curso.nome))],
+    }))
+  }, [filteredInstitutions, activeCourse])
+
+>>>>>>> Stashed changes
   const institutionsWithLocationCount = useMemo(() => filteredInstitutions.filter((institution) => {
     const latitude = Number(institution.latitude)
     const longitude = Number(institution.longitude)
@@ -141,6 +161,21 @@ export default function App() {
       || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180
   }), [filteredInstitutions])
 
+<<<<<<< Updated upstream
+=======
+  // Município dos dados demográficos: o da instituição aberta; senão, o do filtro.
+  const municipalityTarget = useMemo(() => {
+    const byCode = selectedInstitution?.codigoMunicipio
+      ? municipalityOptions.find((item) => item.codigo === selectedInstitution.codigoMunicipio)
+      : null
+    if (byCode) return byCode
+    if (filters.municipio && filters.municipio !== ALL_MUNICIPALITIES) {
+      return municipalityOptions.find((item) => normalizarTexto(item.nome || '') === normalizarTexto(filters.municipio)) || null
+    }
+    return null
+  }, [selectedInstitution, filters.municipio, municipalityOptions])
+
+>>>>>>> Stashed changes
   const updateFilters = useCallback((patch) => {
     setFilters((current) => ({ ...current, ...patch }))
     setSelectedInstitution(null)
@@ -158,7 +193,14 @@ export default function App() {
         onChange={updateFilters}
         municipalities={municipalities}
         institutionsWithoutLocation={institutionsWithoutLocation}
+<<<<<<< Updated upstream
         onSelectInstitution={setSelectedInstitution}
+=======
+        onSelectInstitution={handleSelectInstitution}
+        courseResults={courseResults}
+        canOpenMunicipality={Boolean(municipalityTarget) && filters.municipio !== '' && filters.municipio !== ALL_MUNICIPALITIES}
+        onOpenMunicipality={() => { setSelectedInstitution(null); setMunicipalityPanelOpen(true) }}
+>>>>>>> Stashed changes
         resultCount={filteredInstitutions.length}
         totalCount={filteredInstitutions.length}
         mapCount={institutionsWithLocationCount}
